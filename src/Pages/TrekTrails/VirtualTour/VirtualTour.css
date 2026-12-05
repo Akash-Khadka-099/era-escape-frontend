@@ -714,9 +714,205 @@
   border: none;
 }
 
+.vt-psv-stage,
 .psv-container {
   width: 100%;
   height: 100%;
+}
+
+/* Override default white radial gradient from @photo-sphere-viewer/core */
+.vt-psv-wrapper {
+  background-color: #020617;
+}
+
+.vt-psv-wrapper .psv-container {
+  background: #020617;
+}
+
+/* Hide duplicate built-in PSV loader/overlay since Spherical360Viewer renders its own */
+.vt-psv-wrapper .psv-loader-container,
+.vt-psv-wrapper .psv-overlay {
+  display: none !important;
+}
+
+.vt-psv-overlay,
+.vt-empty-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, rgba(15, 23, 42, 0.92) 0%, #020617 100%);
+  padding: 24px;
+  text-align: center;
+  z-index: 4;
+}
+
+.vt-psv-loader-ring {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid rgba(56, 189, 248, 0.25);
+  border-top-color: #38bdf8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  animation: vtRotateSphere 1.2s linear infinite;
+}
+
+.vt-psv-loader-icon {
+  font-size: 22px;
+  color: #38bdf8;
+  animation: vtCounterRotate 1.2s linear infinite;
+}
+
+.vt-psv-error-icon {
+  font-size: 36px;
+  color: #fbbf24;
+  margin-bottom: 12px;
+}
+
+.vt-psv-overlay-title {
+  margin: 0;
+  color: #f8fafc;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.vt-psv-overlay-subtitle {
+  margin-top: 6px;
+  color: #94a3b8;
+  font-size: 12px;
+  max-width: 420px;
+  line-height: 1.5;
+}
+
+.vt-psv-progress-track {
+  width: 220px;
+  max-width: 70%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.2);
+  overflow: hidden;
+  margin-top: 14px;
+}
+
+.vt-psv-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+  border-radius: 999px;
+  transition: width 0.15s ease-out;
+}
+
+.vt-psv-progress-fill.indeterminate {
+  width: 40%;
+  animation: vtIndeterminate 1.2s ease-in-out infinite;
+}
+
+@keyframes vtIndeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+
+.vt-psv-retry-btn {
+  margin-top: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  background: rgba(14, 165, 233, 0.18);
+  color: #e0f2fe;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.vt-psv-retry-btn:hover {
+  background: rgba(14, 165, 233, 0.35);
+  transform: translateY(-1px);
+}
+
+.vt-psv-fallback-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #020617;
+  z-index: 4;
+}
+
+.vt-psv-fallback-scroller {
+  width: 100%;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  cursor: grab;
+  user-select: none;
+  scrollbar-width: none;
+}
+
+.vt-psv-fallback-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.vt-psv-fallback-scroller:active {
+  cursor: grabbing;
+}
+
+.vt-psv-fallback-img {
+  height: 100%;
+  width: auto;
+  max-width: none;
+  display: block;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.vt-psv-fallback-banner {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(10, 15, 29, 0.86);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  color: #e2e8f0;
+  font-size: 11px;
+  white-space: nowrap;
+  max-width: 92%;
+}
+
+.vt-psv-retry-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.vt-psv-retry-pill:hover {
+  background: rgba(56, 189, 248, 0.3);
 }
 
 .google-map-iframe {

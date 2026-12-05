@@ -160,25 +160,48 @@ export const buildVirtualTourData = (
       // 2. Panoramic Views (Spherical 360 + Google Street View)
       const panoramicViews: PanoramicView[] = [];
 
-      // A. Spherical 360 images (uploaded)
-      if (Array.isArray(destMedia.spherical360Images)) {
-        destMedia.spherical360Images.forEach((spherical: any, sIdx: number) => {
-          if (spherical?.path) {
-            const url = buildImageUrl(spherical.path);
-            const cleanTitle =
-              spherical.originalName?.replace(/\.[^/.]+$/, "") ||
-              `${dest.name || `Stop ${idx + 1}`} 360° Photo`;
-            panoramicViews.push({
-              id: `spherical-${idx}-${sIdx}`,
-              type: "uploaded_360",
-              title: cleanTitle,
-              imageSrc: url,
-              thumbnail: url,
-              initialViewDirection: { yaw: 0, pitch: 0 },
-            });
-          }
-        });
-      }
+      // A. Spherical 360 images (uploaded) - support both normalized and raw fallback payloads
+      const rawSphericalImages = Array.isArray(destMedia.spherical360Images)
+        ? destMedia.spherical360Images
+        : Array.isArray(dest?.uploaded360Images)
+        ? dest.uploaded360Images
+        : [];
+
+      rawSphericalImages.forEach((spherical: any, sIdx: number) => {
+        const rawPath =
+          typeof spherical === "string"
+            ? spherical
+            : spherical?.path || spherical?.url || spherical?.src || "";
+        if (rawPath) {
+          const url = buildImageUrl(rawPath);
+          const originalName =
+            typeof spherical === "object" ? spherical?.originalName : undefined;
+          const cleanTitle =
+            originalName?.replace(/\.[^/.]+$/, "") ||
+            `${dest.name || `Stop ${idx + 1}`} 360° Photo`;
+          const rawYaw =
+            typeof spherical === "object"
+              ? spherical?.initialViewDirection?.yaw ?? spherical?.yaw
+              : undefined;
+          const rawPitch =
+            typeof spherical === "object"
+              ? spherical?.initialViewDirection?.pitch ?? spherical?.pitch
+              : undefined;
+          panoramicViews.push({
+            id:
+              (typeof spherical === "object" && (spherical?.id || spherical?._id)) ||
+              `spherical-${idx}-${sIdx}`,
+            type: "uploaded_360",
+            title: cleanTitle,
+            imageSrc: url,
+            thumbnail: url,
+            initialViewDirection: {
+              yaw: typeof rawYaw === "number" && Number.isFinite(rawYaw) ? rawYaw : 0,
+              pitch: typeof rawPitch === "number" && Number.isFinite(rawPitch) ? rawPitch : 0,
+            },
+          });
+        }
+      });
 
       // B. Google Street View 360s
       if (Array.isArray(destMedia.googleStreetView360s)) {
@@ -197,26 +220,41 @@ export const buildVirtualTourData = (
         });
       }
 
-      // Support existing panoramicViews array if already formatted
+      // Support existing panoramicViews array if already formatted (normalize relative paths)
       if (panoramicViews.length === 0 && Array.isArray(dest?.panoramicViews) && dest.panoramicViews.length > 0) {
-        panoramicViews.push(...dest.panoramicViews);
+        dest.panoramicViews.forEach((pano: any, pIdx: number) => {
+          if (!pano) return;
+          const normalizedImageSrc = pano.imageSrc ? buildImageUrl(pano.imageSrc) : undefined;
+          const normalizedThumb = pano.thumbnail
+            ? buildImageUrl(pano.thumbnail)
+            : normalizedImageSrc || destFeaturedImage;
+          panoramicViews.push({
+            ...pano,
+            id: pano.id || `pano-${idx}-${pIdx}`,
+            imageSrc: normalizedImageSrc,
+            thumbnail: normalizedThumb,
+          });
+        });
       }
 
       // 3. Videos
       const videos: VideoItem[] = [];
       if (Array.isArray(destMedia.videos)) {
         destMedia.videos.forEach((vid: any, vIdx: number) => {
-          if (vid?.path) {
+          const rawVideoPath =
+            typeof vid === "string" ? vid : vid?.path || vid?.url || vid?.src || "";
+          if (rawVideoPath) {
+            const originalName = typeof vid === "object" ? vid?.originalName : undefined;
             const cleanTitle =
-              vid.originalName?.replace(/\.[^/.]+$/, "") ||
+              originalName?.replace(/\.[^/.]+$/, "") ||
               `${dest.name || `Stop ${idx + 1}`} Video`;
             videos.push({
               id: `video-${idx}-${vIdx}`,
-              src: buildImageUrl(vid.path),
+              src: buildImageUrl(rawVideoPath),
               title: cleanTitle,
               thumbnail: destFeaturedImage,
-              filename: vid.filename,
-              originalName: vid.originalName,
+              filename: typeof vid === "object" ? vid?.filename : undefined,
+              originalName,
             });
           }
         });
@@ -226,10 +264,13 @@ export const buildVirtualTourData = (
       const gallery: GalleryItem[] = [];
       if (Array.isArray(destMedia.galleryImages) && destMedia.galleryImages.length > 0) {
         destMedia.galleryImages.forEach((item: any, gIdx: number) => {
-          if (item?.path) {
-            const url = buildImageUrl(item.path);
+          const rawItemPath =
+            typeof item === "string" ? item : item?.path || item?.url || item?.src || "";
+          if (rawItemPath) {
+            const url = buildImageUrl(rawItemPath);
+            const originalName = typeof item === "object" ? item?.originalName : undefined;
             const caption =
-              item.originalName?.replace(/\.[^/.]+$/, "") ||
+              originalName?.replace(/\.[^/.]+$/, "") ||
               `${dest.name || "Stop"} Photo ${gIdx + 1}`;
             gallery.push({
               id: `${dest.destinationSlug || idx}-gallery-${gIdx}`,

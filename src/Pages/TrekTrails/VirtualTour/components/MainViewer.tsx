@@ -47,10 +47,25 @@ const MainViewer: React.FC<MainViewerProps> = ({
     [destination.panoramicViews],
   );
 
+  const hasImage = useMemo(
+    () => (destination.gallery?.length ?? 0) > 0 || Boolean(destination.featuredImage),
+    [destination.gallery, destination.featuredImage],
+  );
+
   const hasVideo = useMemo(
     () => (destination.videos?.length ?? 0) > 0,
     [destination.videos],
   );
+
+  // Sync fullscreen icon state when toggled via header button, keyboard (F), or ESC
+  useEffect(() => {
+    const handleFsChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    handleFsChange();
+    document.addEventListener("fullscreenchange", handleFsChange);
+    return () => document.removeEventListener("fullscreenchange", handleFsChange);
+  }, []);
 
   // Automatically select the most immersive media when destination changes
   useEffect(() => {
@@ -145,16 +160,17 @@ const MainViewer: React.FC<MainViewerProps> = ({
         setActiveMediaId("video_0");
       }
     },
-    [activeMediaId, destination.panoramicViews, setViewMode],
+    [activeMediaId, destination.gallery, destination.panoramicViews, setViewMode],
   );
 
   // Zoom controls for 360 viewer
   const handleZoom = useCallback((inOut: "in" | "out") => {
-    if (psvRef.current) {
+    if (psvRef.current && typeof psvRef.current.getZoomLevel === "function") {
       try {
         const currentZoom = psvRef.current.getZoomLevel();
         const delta = inOut === "in" ? 12 : -12;
-        psvRef.current.zoom(currentZoom + delta);
+        const nextZoom = Math.max(0, Math.min(100, currentZoom + delta));
+        psvRef.current.zoom(nextZoom);
       } catch (err) {
         console.error("Zoom failed:", err);
       }
@@ -165,12 +181,8 @@ const MainViewer: React.FC<MainViewerProps> = ({
   const handleToggleFullscreen = useCallback(() => {
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen().catch(() => {});
-      setIsFullscreen(true);
-    } else {
-      if (document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {});
-        setIsFullscreen(false);
-      }
+    } else if (document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
     }
   }, []);
 
@@ -191,12 +203,13 @@ const MainViewer: React.FC<MainViewerProps> = ({
           />
         )}
 
-        {viewMode === "360_uploaded" && currentUploaded360?.imageSrc && (
+        {viewMode === "360_uploaded" && (
           <Spherical360Viewer
             ref={psvRef}
-            src={currentUploaded360.imageSrc}
-            defaultYaw={currentUploaded360.initialViewDirection?.yaw || 0}
-            defaultPitch={currentUploaded360.initialViewDirection?.pitch || 0}
+            src={currentUploaded360?.imageSrc || ""}
+            title={currentUploaded360?.title || destination.name}
+            defaultYaw={currentUploaded360?.initialViewDirection?.yaw || 0}
+            defaultPitch={currentUploaded360?.initialViewDirection?.pitch || 0}
           />
         )}
 
@@ -232,6 +245,7 @@ const MainViewer: React.FC<MainViewerProps> = ({
         onNextStop={onNext}
         hasPrevStop={hasPrev}
         hasNextStop={hasNext}
+        hasImage={hasImage}
         hasUploaded360={hasUploaded360}
         hasGoogle360={hasGoogle360}
         hasVideo={hasVideo}

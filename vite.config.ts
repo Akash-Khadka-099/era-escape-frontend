@@ -9,20 +9,25 @@ const __dirname = path.dirname(__filename);
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
+  const apiTarget = env.VITE_API_URL || 'http://localhost:5555';
+  const proxyConfig = {
+    '/api': {
+      target: apiTarget,
+      changeOrigin: true,
+    },
+    '/uploads': {
+      target: apiTarget,
+      changeOrigin: true,
+    },
+  };
 
   return {
     server: {
       port: 9999,
-      proxy: {
-        '/api': {
-          target: env.VITE_API_URL,
-          changeOrigin: true,
-        },
-        '/uploads': {
-          target: env.VITE_API_URL,
-          changeOrigin: true,
-        },
-      },
+      proxy: proxyConfig,
+    },
+    preview: {
+      proxy: proxyConfig,
     },
     build: {
       outDir: `dist/${mode}`,

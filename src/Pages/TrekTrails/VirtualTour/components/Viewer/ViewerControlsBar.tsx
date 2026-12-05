@@ -19,6 +19,7 @@ interface ViewerControlsBarProps {
   onNextStop: () => void;
   hasPrevStop: boolean;
   hasNextStop: boolean;
+  hasImage?: boolean;
   hasUploaded360: boolean;
   hasGoogle360: boolean;
   hasVideo: boolean;
@@ -37,6 +38,7 @@ const ViewerControlsBar: React.FC<ViewerControlsBarProps> = ({
   onNextStop,
   hasPrevStop,
   hasNextStop,
+  hasImage = true,
   hasUploaded360,
   hasGoogle360,
   hasVideo,
@@ -44,6 +46,8 @@ const ViewerControlsBar: React.FC<ViewerControlsBarProps> = ({
   isFullscreen,
   onToggleFullscreen,
 }) => {
+  const hasAnyMediaMode = hasImage || hasUploaded360 || hasGoogle360 || hasVideo;
+
   return (
     <div className="vt-controls-bar" role="toolbar" aria-label="Viewer controls">
       {/* 1. Previous Trail Stop */}
@@ -82,14 +86,16 @@ const ViewerControlsBar: React.FC<ViewerControlsBarProps> = ({
       <div className="vt-control-separator" />
 
       {/* 3. Photo Mode Switcher */}
-      <button
-        className={`vt-control-btn ${viewMode === "image" ? "active" : ""}`}
-        onClick={() => onSetViewMode("image")}
-        title="Standard Photo View"
-        aria-label="Standard Photo View"
-      >
-        <PictureOutlined />
-      </button>
+      {hasImage && (
+        <button
+          className={`vt-control-btn ${viewMode === "image" ? "active" : ""}`}
+          onClick={() => onSetViewMode("image")}
+          title="Standard Photo View"
+          aria-label="Standard Photo View"
+        >
+          <PictureOutlined />
+        </button>
+      )}
 
       {/* 4. Uploaded 360 Spherical Mode */}
       {hasUploaded360 && (
@@ -131,7 +137,7 @@ const ViewerControlsBar: React.FC<ViewerControlsBarProps> = ({
         </button>
       )}
 
-      <div className="vt-control-separator" />
+      {hasAnyMediaMode && <div className="vt-control-separator" />}
 
       {/* 7. Fullscreen Toggle */}
       <button
