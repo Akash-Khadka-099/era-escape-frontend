@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   GlobalOutlined,
   PlayCircleOutlined,
@@ -31,6 +31,9 @@ const PanoThumbItem: React.FC<{
   onClick: () => void;
 }> = ({ pano, isGoogle, isActive, onClick }) => {
   const [imgError, setImgError] = useState(false);
+  useEffect(() => {
+    setImgError(false);
+  }, [pano.thumbnail]);
   // For Street View, or if thumbnail image is absent/broken, show the styled 360 sphere graphic
   const hasValidImage = !isGoogle && Boolean(pano.thumbnail) && !imgError;
 
@@ -73,6 +76,9 @@ const VideoThumbItem: React.FC<{
   onClick: () => void;
 }> = ({ vid, isActive, onClick }) => {
   const [imgError, setImgError] = useState(false);
+  useEffect(() => {
+    setImgError(false);
+  }, [vid.thumbnail]);
   const hasValidImage = Boolean(vid.thumbnail) && !imgError;
 
   return (
@@ -116,6 +122,10 @@ const GalleryThumbItem: React.FC<{
   onClick: () => void;
 }> = ({ item, isActive, onClick }) => {
   const [imgError, setImgError] = useState(false);
+  const thumbSrc = item.thumbnail || item.src;
+  useEffect(() => {
+    setImgError(false);
+  }, [thumbSrc]);
 
   return (
     <div
@@ -125,9 +135,9 @@ const GalleryThumbItem: React.FC<{
       onClick={onClick}
       title={item.caption}
     >
-      {!imgError ? (
+      {!imgError && thumbSrc ? (
         <img
-          src={item.thumbnail || item.src}
+          src={thumbSrc}
           alt={item.caption}
           onError={() => setImgError(true)}
         />

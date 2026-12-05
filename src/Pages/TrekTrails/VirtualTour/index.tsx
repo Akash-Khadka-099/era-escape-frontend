@@ -158,7 +158,7 @@ const VirtualTour: React.FC<VirtualTourProps> = ({
         aria-label="360 Virtual Tour Presentation View"
       >
         {/* Loading Overlay */}
-        {isLoading && (!trek.destinations || trek.destinations.length === 0) ? (
+        {isLoading && !apiVirtualTourResponse ? (
           <div className="vt-loading-screen">
             <Spin size="large" />
             <p style={{ marginTop: 16, color: "#38bdf8", fontSize: 15, fontWeight: 600 }}>
