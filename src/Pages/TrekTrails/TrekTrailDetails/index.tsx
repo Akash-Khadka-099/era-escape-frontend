@@ -35,6 +35,7 @@ import {
 } from "@/services/trekServices/trekServices";
 import ElevationChart from "@/components/Charts/ElevationChart";
 import TrekWeather from "./TrekWeather";
+import TrekPermitsCard from "./TrekPermitsCard";
 import { SEO } from "@/components/SEO";
 import TrailLocationDrawer from "../TrailLocationDrawer";
 import TrekIntineraryPlans from "../TrekIntineraryPlans";
@@ -802,6 +803,12 @@ const TrekTrailDetail: React.FC = () => {
                 </div>
               </div>
             )}
+            {/* Trek Permits & Notes */}
+            <TrekPermitsCard
+              permits={trekDetail?.permits}
+              permitNotes={trekDetail?.permitNotes}
+            />
+
             {/* About Section */}
             <Card
               bordered={false}
